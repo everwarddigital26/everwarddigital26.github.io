@@ -1,0 +1,244 @@
+(() => {
+  const nav = document.getElementById('navigation');
+  const toggle = document.querySelector('.mobile-toggle');
+  const closeNav = () => {
+    nav.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', 'Open navigation');
+  };
+  toggle.addEventListener('click', () => {
+    if (toggle.getAttribute('aria-expanded') === 'true') closeNav();
+    else {
+      nav.classList.add('open');
+      toggle.setAttribute('aria-expanded', 'true');
+      toggle.setAttribute('aria-label', 'Close navigation');
+    }
+  });
+  nav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeNav));
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape' && nav.classList.contains('open')) {
+      closeNav();
+      toggle.focus();
+    }
+  });
+  window.matchMedia('(min-width: 761px)').addEventListener('change', closeNav);
+  const form = document.getElementById('quote-form');
+  const service = document.getElementById('service');
+  const status = document.getElementById('form-status');
+  const fields = ['name', 'email', 'service', 'message'].map(id => document.getElementById(id));
+  form.querySelector('button[type="submit"]').disabled = false;
+  function validate(field) {
+    let error = '';
+    if (!field.value.trim()) error = ({
+      name:'Enter a name.', email:'Enter an email address.', service:'Choose a service.', message:'Add a few project details.'
+    })[field.id];
+    else if (field.id === 'email' && field.validity.typeMismatch) error = 'Enter a valid email address.';
+    field.setAttribute('aria-invalid', error ? 'true' : 'false');
+    document.getElementById(field.id + '-error').textContent = error;
+    return !error;
+  }
+  fields.forEach(field => {
+    field.addEventListener('input', () => {
+      if (field.hasAttribute('aria-invalid')) validate(field);
+      status.hidden = true;
+    });
+    field.addEventListener('change', () => {
+      if (field.hasAttribute('aria-invalid')) validate(field);
+      status.hidden = true;
+    });
+  });
+  document.querySelectorAll('.service-select').forEach(button => button.addEventListener('click', () => {
+    service.value = button.dataset.service;
+    if (service.hasAttribute('aria-invalid')) validate(service);
+    status.hidden = true;
+    document.getElementById('quote').scrollIntoView();
+    service.focus({preventScroll:true});
+  }));
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    status.hidden = true;
+    const errors = fields.filter(field => !validate(field));
+    if (errors.length) {
+      errors[0].focus();
+      return;
+    }
+    status.hidden = false;
+    status.textContent = 'Your demo request passed validation. No information was sent or stored.';
+    form.reset();
+    fields.forEach(field => {
+      field.removeAttribute('aria-invalid');
+      document.getElementById(field.id + '-error').textContent = '';
+    });
+  });
+})();
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A sample exterior cleaning business landing page designed by Everward Digital. Explore services and try the demo quote request.">
+<meta name="theme-color" content="#263d32">
+<title>Gulf &amp; Grain | Exterior Care</title>
+<link rel="stylesheet" href="styles.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="demo-bar"><div class="wrap">Portfolio demonstration by <a href="../../index.html">Everward Digital</a> <span>— fictional business</span></div></div>
+<header class="header">
+ <div class="wrap nav">
+  <a class="wordmark" href="#top" aria-label="Gulf and Grain Exterior Care home"><span class="mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand">Gulf &amp; Grain<small>EXTERIOR CARE</small></span></a>
+  <button class="mobile-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation"><span></span><span></span><span></span></button>
+  <nav id="navigation" aria-label="Main navigation"><a href="#services">Services</a><a href="#process">How it works</a><a href="#faq">FAQ</a><a class="button button-small" href="#quote">Get a quote</a></nav>
+ </div>
+</header>
+<main id="main">
+<section class="hero" id="top">
+ <div class="wrap hero-inner">
+  <div class="hero-copy">
+   <p class="eyebrow">Residential exterior cleaning</p>
+   <h1>Pressure washing<br>for your home.</h1>
+   <p>From weathered driveways to dusty siding, we help freshen up the outdoor spaces you come home to every day.</p>
+   <a class="button" href="#quote">Request a free quote</a>
+   <span class="hero-note">No commitment. Start with your project details.</span>
+  </div>
+  <div class="hero-photo"><img src="assets/exterior-cleaning.webp" alt="Exterior cleaning professional washing a residential driveway on a sunny day" width="1536" height="1024" fetchpriority="high"><span class="photo-label">Illustrative photo</span></div>
+ </div>
+</section>
+<section class="services section" id="services">
+ <div class="wrap">
+  <div class="section-intro"><div><p class="eyebrow">What we do</p><h2>Exterior cleaning, made simple.</h2></div><p>Choose the areas that need attention. We’ll help you figure out the right cleaning approach for your property.</p></div>
+  <div class="service-grid">
+   <article class="service">
+    <div class="service-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 40 10-30h12l10 30M4 40h40M24 14v6m0 6v5m0 5v4"/><path d="M5 10h8m22 0h8"/></svg></div>
+    <h3>Driveways &amp; walkways</h3><p>Refresh concrete and other hard surfaces by removing built-up dirt, grime, and organic growth.</p><button type="button" class="text-button service-select" data-service="Driveways & walkways">Request a driveway quote</button>
+   </article>
+   <article class="service">
+    <div class="service-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 23 24 7l20 16M10 20v20h28V20M20 40V27h8v13M10 24h6m16 0h6M10 30h6m16 0h6M10 36h6m16 0h6"/></svg></div>
+    <h3>House washing</h3><p>Give siding and exterior walls a fresh look using a cleaning method suited to the surface.</p><button type="button" class="text-button service-select" data-service="House washing">Request a house quote</button>
+   </article>
+   <article class="service">
+    <div class="service-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 39h38M8 16v23m32-23v23M8 25h32M15 25v14m9-14v14m9-14v14M5 16h38M5 9h38"/></svg></div>
+    <h3>Patios &amp; outdoor areas</h3><p>Clean up the spaces where you relax, entertain, and enjoy time outdoors.</p><button type="button" class="text-button service-select" data-service="Patios & outdoor areas">Request a patio quote</button>
+   </article>
+  </div>
+ </div>
+</section>
+<section class="process section" id="process">
+ <div class="wrap process-layout">
+  <div><p class="eyebrow">How it works</p><h2>Less guesswork.<br>More time for home.</h2><p>Getting started doesn’t need to be complicated.</p><a class="outline-button" href="#quote">Tell us about your project</a></div>
+  <ol class="steps">
+   <li><span class="step-number">1</span><div><h3>Share a few details</h3><p>Tell us which surfaces you’d like cleaned and what you’re hoping to accomplish.</p></div></li>
+   <li><span class="step-number">2</span><div><h3>Review your quote</h3><p>We’ll go over the scope of work and pricing with you before scheduling anything.</p></div></li>
+   <li><span class="step-number">3</span><div><h3>Enjoy a refreshed space</h3><p>We’ll take care of the agreed-upon work so you can get back to enjoying your home.</p></div></li>
+  </ol>
+ </div>
+</section>
+<section class="section faq" id="faq">
+ <div class="wrap faq-layout">
+  <div><p class="eyebrow">Good to know</p><h2>Frequently asked questions</h2><p>Have something else in mind? Include it in your quote request.</p></div>
+  <div class="questions">
+   <details><summary>How much does exterior cleaning cost?</summary><p>Pricing depends on the size, material, and condition of the area. A quote lets us review your project details before giving you a price.</p></details>
+   <details><summary>Do I need to be home during the cleaning?</summary><p>Access needs vary depending on the project. We’ll discuss any gates, water access, and parking arrangements ahead of time.</p></details>
+   <details><summary>Can I request more than one service?</summary><p>Yes. Choose multiple services in your project details, or select “Multiple services” in the form and describe what you need.</p></details>
+   <details><summary>What happens if it rains?</summary><p>Weather may affect scheduling. We’ll communicate about any necessary changes before work begins.</p></details>
+  </div>
+ </div>
+</section>
+<section class="quote section" id="quote">
+ <div class="wrap quote-layout">
+  <div class="quote-copy"><p class="eyebrow">Get started</p><h2>Let’s talk about your project.</h2><p>Share a little about your property and what you’d like cleaned.</p><div class="demo-note"><strong>Try the form</strong><p>This is a working example for the Everward Digital portfolio. It validates your entries but won’t contact a real business or send your information.</p></div></div>
+  <form id="quote-form" novalidate>
+   <h3>Request a quote</h3><p class="form-hint">Fields marked * are required. Use sample information.</p>
+   <div class="form-grid">
+    <div class="field"><label for="name">Full name *</label><input id="name" name="name" autocomplete="name" placeholder="Jane Smith" required aria-describedby="name-error"><span class="error" id="name-error"></span></div>
+    <div class="field"><label for="email">Email address *</label><input id="email" name="email" type="email" autocomplete="email" placeholder="jane@example.com" required aria-describedby="email-error"><span class="error" id="email-error"></span></div>
+    <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="(555) 010-1234"></div>
+    <div class="field"><label for="service">Service *</label><select id="service" name="service" required aria-describedby="service-error"><option value="">Choose a service</option><option>Driveways &amp; walkways</option><option>House washing</option><option>Patios &amp; outdoor areas</option><option>Multiple services</option><option>Other exterior cleaning</option></select><span id="service-error" class="error"></span></div>
+   </div>
+   <div class="field"><label for="message">Project details *</label><textarea id="message" name="message" rows="4" placeholder="Tell us which areas you’d like cleaned..." required aria-describedby="message-error"></textarea><span id="message-error" class="error"></span></div>
+   <button class="button submit" type="submit" disabled>Submit demo request</button>
+   <noscript><p>Enable JavaScript to test this demonstration form.</p></noscript>
+   <div id="form-status" role="status" aria-live="polite" hidden></div>
+  </form>
+ </div>
+</section>
+</main>
+<footer><div class="wrap footer-content">
+ <a class="wordmark footer-logo" href="#top"><span class="mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand">Gulf &amp; Grain<small>EXTERIOR CARE</small></span></a>
+ <p>Fictional business website • Portfolio demonstration</p>
+ <a href="../../index.html">Designed by Everward Digital</a>
+</div></footer>
+</body></html>
+
+:root {
+ --green:#263d32; --green-deep:#1c3227; --ink:#1f2a24; --muted:#536159; --cream:#f4f2ed; --paper:#fdfcf9; --line:#d9ded7; --accent:#c48d50; --white:#fff; --max:1180px; color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6}
+a{color:inherit}button,input,textarea,select{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #946b38;outline-offset:4px}
+.wrap{width:min(var(--max),calc(100% - 88px));margin:0 auto}
+.skip{position:absolute;top:-100px;background:var(--white);z-index:20;padding:12px}.skip:focus{top:8px;left:8px}
+.demo-bar{background:var(--green-deep);color:#e8ede8;font-size:.85rem;padding:8px 0;text-align:center;letter-spacing:.01em}.demo-bar a{font-weight:bold;text-underline-offset:3px}
+.header{background:var(--paper);border-bottom:1px solid var(--line)}
+.nav{min-height:96px;display:flex;align-items:center;justify-content:space-between;gap:34px}
+.wordmark{display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:var(--green);line-height:1.14;flex-shrink:0}
+.brand{font-family:Georgia,'Times New Roman',serif;font-size:1.7rem;font-weight:bold;letter-spacing:-.045em}
+.brand small{display:block;font-family:Arial,Helvetica,sans-serif;font-size:.64rem;font-weight:bold;letter-spacing:.24em;margin-top:5px}
+.mark{height:43px;width:43px;border:1px solid currentColor;display:grid;place-content:center;gap:4px;transform:rotate(-6deg)}.mark span{height:2px;width:23px;background:currentColor;display:block;transform:rotate(-22deg)}.mark span:nth-child(2){width:29px}.mark span:nth-child(3){width:18px}
+nav{display:flex;align-items:center;gap:30px}nav a{text-decoration:none;font-size:.95rem;font-weight:600;white-space:nowrap}nav a:not(.button):hover{text-decoration:underline;text-underline-offset:5px}
+.mobile-toggle{display:none;border:1px solid var(--line);background:transparent;padding:11px;gap:5px;flex-direction:column}.mobile-toggle span{display:block;height:2px;background:var(--green);width:23px}
+.button,.outline-button{display:inline-flex;justify-content:center;align-items:center;min-height:51px;border:1px solid var(--green);padding:14px 26px;background:var(--green);color:#fff;text-decoration:none;font-weight:700;font-size:.98rem;line-height:1.25;border-radius:3px;transition:background .18s,border-color .18s}
+.button:hover{background:#365742;border-color:#365742}.button-small{min-height:43px;padding:10px 20px}.outline-button{background:transparent;color:var(--green);margin-top:18px}.outline-button:hover{background:#e3e9df}
+.hero{background:var(--cream);padding:60px 0 65px;border-bottom:1px solid var(--line)}
+.hero-inner{display:grid;grid-template-columns:.94fr 1.06fr;align-items:stretch;gap:58px}
+.hero-copy{align-self:center;padding:35px 0}
+.eyebrow{font-size:.77rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--green);margin:0 0 12px}
+h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:normal;letter-spacing:-.045em;line-height:1.09;margin:0}
+h1{font-size:clamp(2.9rem,4.9vw,4.8rem);max-width:650px}
+.hero-copy>p:not(.eyebrow){font-size:1.15rem;color:#4c5650;max-width:41ch;margin:24px 0 30px}
+.hero-photo{position:relative;min-height:450px;background:#c5cbc1;overflow:hidden}
+.hero-photo img{display:block;height:100%;width:100%;position:absolute;top:0;left:0;object-fit:cover;object-position:58% center}
+.photo-label{position:absolute;bottom:10px;right:10px;background:#263d32;color:white;padding:3px 8px;font-size:.7rem;letter-spacing:.03em}
+.hero-note{display:block;margin-top:12px;font-size:.86rem;color:var(--muted)}
+.section{padding:94px 0}
+.section h2{font-size:clamp(2.25rem,3.65vw,3.5rem)}
+.section-intro{display:grid;grid-template-columns:1fr .72fr;align-items:end;gap:60px;padding-bottom:40px}.section-intro>p{max-width:44ch;color:var(--muted);margin:0 0 2px}
+.service-grid{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line)}
+.service{padding:28px 32px 30px 0;display:flex;align-items:flex-start;flex-direction:column}.service+.service{border-left:1px solid var(--line);padding-left:32px}
+.service:last-child{padding-right:0}
+.service-symbol{width:49px;height:49px;color:var(--green);margin-bottom:21px}.service-symbol svg{width:100%;height:100%}
+h3{font-size:1.3rem;letter-spacing:-.025em;line-height:1.3;margin:0}
+.service p{color:var(--muted);margin:12px 0 22px;max-width:36ch;flex:1}
+.text-button{font-weight:bold;font-size:.91rem;color:var(--green);border:none;border-bottom:1px solid #7c8d7d;background:none;padding:0 0 3px;text-align:left}.text-button:hover{border-bottom:2px solid var(--green)}
+.process{background:#e9eee6;border-block:1px solid #d2dbd0}
+.process-layout{display:grid;grid-template-columns:.82fr 1fr;align-items:center;gap:100px}.process-layout>div>p:not(.eyebrow),.faq-layout>div>p:not(.eyebrow){color:var(--muted);max-width:43ch;margin:20px 0 0}
+.steps{list-style:none;margin:0;padding:0}.steps li{display:flex;align-items:flex-start;gap:20px;padding:24px 0;border-bottom:1px solid #c6d0c5}.steps li:first-child{padding-top:0}.steps li:last-child{border-bottom:none;padding-bottom:0}
+.step-number{background:transparent;border:1px solid #738679;width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:grid;place-items:center;font-family:Georgia,serif;color:var(--green);font-size:1.2rem}
+.steps h3{margin:4px 0 5px}.steps p{color:var(--muted);margin:0}
+.faq-layout{display:grid;grid-template-columns:.8fr 1fr;gap:85px}
+.questions{border-top:1px solid var(--line)}details{border-bottom:1px solid var(--line)}summary{list-style:none;cursor:pointer;font-weight:bold;position:relative;padding:20px 34px 20px 0;font-size:1rem}summary::-webkit-details-marker{display:none}summary::after{content:"+";position:absolute;right:7px;top:15px;font-size:1.5rem;font-weight:normal;color:var(--green)}details[open] summary::after{content:"−"}details p{margin:0;color:var(--muted);padding:0 30px 22px 0}
+.quote{background:var(--green);color:#fff}.quote-layout{display:grid;grid-template-columns:.76fr 1.24fr;gap:88px;align-items:start}
+.quote-copy{padding-top:24px}.quote-copy .eyebrow{color:#d4e1d1}.quote-copy>p:not(.eyebrow){color:#e4e9e3;max-width:38ch;font-size:1.1rem;margin:22px 0 38px}
+.demo-note{border-top:1px solid #789183;padding-top:22px;max-width:39ch}.demo-note strong{font-size:1rem}.demo-note p{font-size:.93rem;color:#e4e9e3;margin:8px 0}
+form{background:var(--paper);color:var(--ink);padding:36px;box-shadow:0 7px 24px #14221931}
+form h3{font-size:1.65rem;font-family:Georgia,'Times New Roman',serif;font-weight:normal}
+.form-hint{color:var(--muted);font-size:.87rem;margin:5px 0 24px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px}
+.field{display:flex;flex-direction:column;min-width:0;gap:6px;margin-bottom:16px}.field label{font-size:.92rem;font-weight:bold}
+.field input,.field select,.field textarea{width:100%;min-width:0;border:1px solid #b5beb4;background:#fff;color:var(--ink);border-radius:2px;padding:11px 10px;min-height:45px;font-size:1rem;line-height:1.3}
+.field select{appearance:none;padding-right:35px;background-image:linear-gradient(45deg,transparent 50%,#526158 50%),linear-gradient(135deg,#526158 50%,transparent 50%);background-position:calc(100% - 16px) center,calc(100% - 11px) center;background-size:5px 5px;background-repeat:no-repeat}
+.field textarea{resize:vertical;min-height:100px}
+.error{color:#a12f26;font-size:.84rem;line-height:1.35}.error:empty{display:none}
+[aria-invalid="true"]{border-color:#a12f26!important}
+.submit{width:100%}
+#form-status{margin-top:16px;padding:13px 16px;background:#e5efe5;border:1px solid #b2c4b1;color:#234b32;font-size:.92rem}
+#form-status[hidden]{display:none}
+footer{background:#1c3227;color:#d8e3da;padding:30px 0}.footer-content{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap}.footer-logo{color:#f0f4ea}.footer-logo .brand{font-size:1.3rem}.footer-logo .mark{width:35px;height:35px}.footer-content p,.footer-content>a:last-child{font-size:.86rem;margin:0}.footer-content>a:last-child{text-underline-offset:4px}
+@media(max-width:1050px){.wrap{width:calc(100% - 56px)}.hero-inner{gap:35px}.hero-photo{min-height:400px}.process-layout,.faq-layout,.quote-layout{gap:50px}.service{padding-right:20px}.service+.service{padding-left:20px}.nav{gap:20px}nav{gap:20px}}
+@media(max-width:760px){.wrap{width:calc(100% - 36px)}.nav{min-height:76px;position:relative}.brand{font-size:1.45rem}.mark{width:36px;height:36px}.mobile-toggle{display:flex}.nav nav{display:none;position:absolute;top:100%;left:-18px;right:-18px;background:var(--paper);border-bottom:1px solid var(--line);padding:15px 18px 22px;z-index:5;align-items:stretch;gap:0;box-shadow:0 10px 13px #263d3215}.nav nav.open{display:flex;flex-direction:column}.nav nav a:not(.button){padding:12px 0}.nav nav .button{margin-top:8px}.hero{padding:30px 0}.hero-inner{grid-template-columns:1fr;gap:20px}.hero-copy{padding:16px 0 8px}.hero-copy h1{font-size:clamp(2.7rem,11vw,3.75rem)}.hero-copy>p:not(.eyebrow){margin:18px 0 22px}.hero-photo{min-height:305px}.section{padding:62px 0}.section-intro,.service-grid,.process-layout,.faq-layout,.quote-layout{grid-template-columns:1fr;gap:28px}.section-intro{padding-bottom:24px}.section-intro>p{margin:0}.service-grid{gap:0}.service,.service+.service,.service:last-child{border:0;padding:24px 0}.service+.service{border-top:1px solid var(--line)}.service-symbol{margin-bottom:13px}.service p{max-width:45ch;margin:10px 0 14px}.process-layout{gap:38px}.faq-layout{gap:25px}.quote-copy{padding-top:0}.quote-copy>p:not(.eyebrow){margin:18px 0 24px}.demo-note{max-width:100%}.quote-layout{gap:30px}form{padding:24px}.form-grid{gap:0 12px}.footer-content{flex-direction:column;align-items:flex-start;gap:18px}.demo-bar{font-size:.75rem}.demo-bar span{white-space:nowrap}}
+@media(max-width:480px){.form-grid{grid-template-columns:1fr}.hero-photo{min-height:245px}.hero-copy h1 br{display:none}form{padding:22px 18px}.hero-copy .button{width:100%}.hero-note{text-align:center}.quote-copy h2{max-width:14ch}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
